@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI绘画生成器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-palette"></i> AI绘画生成器</h1>
+            <p class="subtitle">使用Pollinations AI生成高质量图像。输入英文提示词，调整参数，即可生成并下载AI创作的图片。</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="control-panel">
+                <h2 class="section-title"><i class="fas fa-sliders-h"></i> 参数设置</h2>
+                
+                <div class="form-group">
+                    <label for="prompt"><i class="fas fa-font"></i> 提示词 (Prompt) *</label>
+                    <textarea id="prompt" placeholder="请输入英文描述，例如: A beautiful sunset over mountains with a lake in the foreground" required></textarea>
+                
+                <div class="form-group">
+                    <label for="model"><i class="fas fa-robot"></i> 模型 (Model)</label>
+                    <select id="model">
+                        <option value="flux">Flux (默认)</option>
+                        <option value="turbo">Turbo (更快)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="seed"><i class="fas fa-seedling"></i> 随机种子 (Seed)</label>
+                    <input type="number" id="seed" placeholder="留空则随机生成">
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-ruler-combined"></i> 图片尺寸</label>
+                    <div style="display: flex; gap: 15px;">
+                        <div style="flex: 1;">
+                            <input type="number" id="width" placeholder="宽度" value="1024" min="256" max="2048">
+                        </div>
+                        <div style="flex: 1;">
+                            <input type="number" id="height" placeholder="高度" value="1024" min="256" max="2048">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-toggle-on"></i> 选项</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="nologo" checked>
+                            <span>去除水印 (nologo)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="enhance">
+                            <span>增强提示 (enhance)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="safe">
+                            <span>内容过滤 (safe)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="private">
+                            <span>私有模式 (private)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <button id="generateBtn" class="generate-btn">
+                    <i class="fas fa-magic"></i> 生成图像
+                </button>
+            </div>
+            
+            <div class="preview-panel">
+                <h2 class="section-title"><i class="fas fa-image"></i> 图像预览</h2>
+                
+                <div class="image-container">
+                    <div class="placeholder-text">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>生成的图像将在这里显示</p>
+                    </div>
+                    <img id="generatedImage" alt="生成的图像">
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>正在生成图像，请稍候...</p>
+                    </div>
+                </div>
+                
+                <div class="image-info">
+                    <p><strong>提示词:</strong> <span id="infoPrompt">无</span></p>
+                    <p><strong>模型:</strong> <span id="infoModel">未选择</span></p>
+                    <p><strong>尺寸:</strong> <span id="infoSize">未设置</span></p>
+                    <p><strong>生成时间:</strong> <span id="infoTime">未生成</span></p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="downloadBtn" class="action-btn" disabled>
+                        <i class="fas fa-download"></i> 下载图像
+                    </button>
+                    <button id="copyUrlBtn" class="action-btn" disabled>
+                        <i class="fas fa-copy"></i> 复制URL
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const promptInput = document.getElementById('prompt');
+        const modelSelect = document.getElementById('model');
+        const seedInput = document.getElementById('seed');
+        const widthInput = document.getElementById('width');
+        const heightInput = document.getElementById('height');
+        const nologoCheckbox = document.getElementById('nologo');
+        const enhanceCheckbox = document.getElementById('enhance');
+        const safeCheckbox = document.getElementById('safe');
+        const privateCheckbox = document.getElementById('private');
+        const generateBtn = document.getElementById('generateBtn');
+        const generatedImage = document.getElementById('generatedImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyUrlBtn = document.getElementById('copyUrlBtn');
+        const loadingElement = document.getElementById('loading');
+        const notification = document.getElementById('notification');
+        
+        // 信息显示元素
+        const infoPrompt = document.getElementById('infoPrompt');
+        const infoModel = document.getElementById('infoModel');
+        const infoSize = document.getElementById('infoSize');
+        const infoTime = document.getElementById('infoTime');
+        
+        // 当前生成的图片URL
+        let currentImageUrl = '';
+        
+        // 生成图片
+        generateBtn.addEventListener('click', generateImage);
+        
+        // 下载图片
+        downloadBtn.addEventListener('click', downloadImage);
+        
+        // 复制URL
+        copyUrlBtn.addEventListener('click', copyImageUrl);
+        
+        // 也允许按Enter键生成图片
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                generateImage();
+            }
+        });
+        
+        // 生成图片函数
+        function generateImage() {
+            const prompt = promptInput.value.trim();
+            
+            // 验证输入
+            if (!prompt) {
+                showNotification('请输入提示词！', 'error');
+                promptInput.focus();
+                return;
+            }
+            
+            // 显示加载状态
+            loadingElement.style.display = 'block';
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 生成中...';
+            
+            // 构建URL参数
+            const params = new URLSearchParams();
+            
+            // 提示词必须进行URL编码
+            params.append('prompt', encodeURIComponent(prompt));
+            
+            // 添加模型参数
+            if (modelSelect.value) {
+                params.append('model', modelSelect.value);
+            }
+            
+            // 添加随机种子
+            if (seedInput.value) {
+                params.append('seed', seedInput.value);
+            }
+            
+            // 添加尺寸
+            params.append('width', widthInput.value || '1024');
+            params.append('height', heightInput.value || '1024');
+            
+            // 添加布尔选项
+            if (nologoCheckbox.checked) params.append('nologo', 'true');
+            if (enhanceCheckbox.checked) params.append('enhance', 'true');
+            if (safeCheckbox.checked) params.append('safe', 'true');
+            if (privateCheckbox.checked) params.append('private', 'true');
+            
+            // 构建完整URL
+            const apiUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${params.toString()}`;
+            
+            // 更新信息显示
+            infoPrompt.textContent = prompt.length > 50 ? prompt.substring(0, 50) + '...' : prompt;
+            infoModel.textContent = modelSelect.value;
+            infoSize.textContent = `${widthInput.value || '1024'} × ${heightInput.value || '1024'}`;
+            infoTime.textContent = new Date().toLocaleTimeString();
+            
+            // 加载图片
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            
+            img.onload = function() {
+                // 隐藏加载状态
+                loadingElement.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> 生成图像';
+                
+                // 显示图片
+                generatedImage.style.display = 'block';
+                generatedImage.src = apiUrl;
+                document.querySelector('.placeholder-text').style.display = 'none';
+                
+                // 保存当前图片URL
+                currentImageUrl = apiUrl;
+                
+                // 启用下载和复制按钮
+                downloadBtn.disabled = false;
+                copyUrlBtn.disabled = false;
+                
+                // 显示成功通知
+                showNotification('图像生成成功！');
+            };
+            
+            img.onerror = function() {
+                // 隐藏加载状态
+                loadingElement.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> 生成图像';
+                
+                // 显示错误
+                showNotification('生成失败，请检查网络或稍后重试', 'error');
+                console.error('Failed to load image from:', apiUrl);
+            };
+            
+            // 设置超时
+            setTimeout(() => {
+                if (loadingElement.style.display === 'block') {
+                    showNotification('生成时间较长，请耐心等待...', 'info');
+                }
+            }, 5000);
+            
+            // 开始加载图片
+            img.src = apiUrl;
+        }
+        
+        // 下载图片
+        function downloadImage() {
+            if (!currentImageUrl) return;
+            
+            // 创建一个临时链接元素
+            const link = document.createElement('a');
+            link.href = currentImageUrl;
+            
+            // 从提示词中提取文件名
+            const prompt = promptInput.value.trim().substring(0, 30).replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const model = modelSelect.value;
+            const timestamp = new Date().getTime();
+            link.download = `ai_image_${prompt}_${model}_${timestamp}.png`;
+            
+            // 模拟点击下载
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // 显示通知
+            showNotification('图像下载开始');
+        }
+        
+        // 复制图片URL
+        function copyImageUrl() {
+            if (!currentImageUrl) return;
+            
+            // 使用Clipboard API复制URL
+            navigator.clipboard.writeText(currentImageUrl)
+                .then(() => {
+                    showNotification('URL已复制到剪贴板');
+                })
+                .catch(err => {
+                    console.error('复制失败:', err);
+                    showNotification('复制失败，请手动复制', 'error');
+                });
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            
+            // 根据类型设置颜色
+            if (type === 'error') {
+                notification.style.background = '#f44336';
+            } else if (type === 'info') {
+                notification.style.background = '#2196F3';
+            } else {
+                notification.style.background = '#4CAF50';
+            }
+            
+            // 显示通知
+            notification.style.display = 'block';
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 显示初始信息
+        infoPrompt.textContent = promptInput.value.substring(0, 50) + '...';
+        infoModel.textContent = modelSelect.value;
+        infoSize.textContent = `${widthInput.value} × ${heightInput.value}`;
+    </script>
+</body>
+</html>

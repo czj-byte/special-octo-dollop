@@ -1,0 +1,275 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: auto auto;
+    padding: 40px 0;
+    background-color: #f5f5f5;
+    transition: background-color 0.5s, color 0.5s;
+}
+
+.input-group {
+    margin: 10px 0;
+}
+
+input {
+    width: 80px;
+    padding: 5px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+#result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f0f0f0;
+    border-radius: 5px;
+}
+
+p {
+    font-size: 18px;
+    font-weight: 400;
+    text-indent: 20px;
+}
+
+.class {
+    color: rgba(0, 0, 0, 0.5);
+    text-align: center;
+    font-size: 15px;
+}
+
+button:disabled {
+    background-color: #cccccc;
+}
+
+#visual {
+    width: 200px;
+    height: 200px;
+    background-color: #f0f0f0;
+    margin: 20px auto;
+    border-radius: 50%;
+    transition: background-color 0.1s;
+}
+
+.w {
+    color: #E34234;
+}
+
+.i {
+    color: #6082B6aa;
+}
+
+a {
+    color: #00A36C;
+    border: 1px solid gray;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background-color: lightgray;
+    text-decoration: none;
+}
+
+a:hover {
+    border-color: blue;
+    background-color: darkgray;
+}
+
+figure {
+    border: thin #c0c0c0 solid;
+    display: flex;
+    padding: 5px;
+    max-width: 100px;
+    margin: 0;
+    flex-flow: column;
+}
+
+figcaption {
+    background-color: #222;
+    color: #fff;
+    font: italic smaller sans-serif;
+    padding: 3px;
+    text-align: center;
+}
+
+.date-info {
+    color: #7f8c8d;
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 15px;
+}
+
+.news-item {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eaeaea;
+    line-height: 1.7;
+}
+
+.news-item:last-child {
+    border-bottom: none;
+}
+
+.weiyu-box {
+    background: #f8f9ff;
+    border-left: 4px solid #4dabf7;
+    padding: 15px;
+    margin: 25px 0;
+    border-radius: 6px;
+    font-style: italic;
+}
+
+.loading {
+    text-align: center;
+    color: #7f8c8d;
+    margin: 20px 0;
+}
+
+.error {
+    color: #e74c3c;
+    text-align: center;
+    margin: 20px 0;
+    padding: 12px;
+    background: #ffeaea;
+    border-radius: 6px;
+}
+
+.news-index {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    background: #4dabf7;
+    color: white;
+    text-align: center;
+    line-height: 26px;
+    border-radius: 50%;
+    margin-right: 10px;
+    font-size: 14px;
+}
+
+.toggle-btn {
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 4px 4px 0 0;
+    font-size: 14px;
+    width: 120px;
+}
+
+#status {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+#progressBar {
+    width: 100%;
+    height: 20px;
+}
+
+#elapsed,
+#percentage {
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    /* 轻微阴影 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.navbar-container {
+    display: flex;
+    gap: 40px;
+}
+
+.nav-btn {
+    background: none;
+    border: none;
+    font-size: 17px;
+    cursor: pointer;
+    color: #495057;
+    /* 沉稳的默认灰色 */
+    padding: 10px 0;
+    transition: color 0.2s ease, border-bottom 0.2s ease;
+    font-weight: 600;
+}
+
+/* 悬停效果：更亮的颜色，提供明确的反馈 */
+.nav-btn:hover {
+    color: #007bff;
+    /* 强调色 */
+    border-bottom: 3px solid #007bff;
+}
+
+.nav-btn.active {
+    color: #1e7e34;
+    /* 激活状态使用一个不同的、更沉稳的绿色，表示“当前页” */
+    border-bottom: 3px solid #1e7e34;
+}
+
+.section {
+    display: none;
+}
+
+/* 激活状态：显示该区块 */
+.section.active {
+    display: block;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .navbar-container {
+        gap: 25px;
+    }
+
+    .nav-btn {
+        font-size: 15px;
+    }
+
+    .section {
+        padding: 80px 40px;
+        min-height: calc(100vh - 60px);
+    }
+
+    .section h2 {
+        font-size: 2.5em;
+    }
+}
+
+
+@keyframes blink {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}

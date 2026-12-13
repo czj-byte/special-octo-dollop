@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="cn">
+
+<!--
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+			
+作者注：
+			
+本网站仅作学习交流，切勿用于商业用途！如果需要可以联系作者（见“联系方式”）
+			
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+-->
+
+<head>
+	<meta charset="UTF-8" name="viewport"
+		content="width=device-width, initial-scale=1.0, maximum-scale=1.0,minimum-scale=1.0,user-scalable=0">
+	<title>Leafnotes</title>
+
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+	<nav class="navbar" id="main-navbar">
+		<div class="navbar-container">
+			<button class="nav-btn active" data-target="home" data-section-id="home">🏠首页</button>
+			<button class="nav-btn" data-target="tool" data-section-id="tool">🛠工具</button>
+			<button class="nav-btn" data-target="entertainment" data-section-id="entertainment">🎮娱乐</button>
+			<button class="nav-btn" data-target="ai" data-section-id="ai">🤖AI</button>
+			<button class="nav-btn" data-target="discuss" data-section-id="discuss">💬评论区</button>
+			<button class="nav-btn" data-target="settings" data-section-id="settings">⚙️设置</button>
+		</div>
+	</nav>
+
+	<main>
+		<section id="home" class="section active">
+			<span style="color: green; font-size: 300%; font-weight: bolder; ;">Leafnotes🍀</span>
+			<h1>每日语录</h1>
+			<p class="i">每天一条语录，激励自己，鼓舞人心</p>
+			<!-- 语录展示区 -->
+			<div id="saying-display">
+				点击下方按钮，获取一句随机语录吧！
+			</div>
+			<!-- 操作按钮 -->
+			<button id="fetch-button">随机生成一句语录</button>
+			<h1>介绍</h1>
+			<h1>在线时间</h1>
+			<p class="w">这里记录的所有时间均以北京时间【UTC（世界协调时，全球时间标准）+8：00】</p>
+			<div id="timeDisplay" style="font-size: 2.5rem;"></div>
+			<h1>进度</h1>
+			<p class="i">这是什么计划呢？</p>
+			<div id="status"></div>
+			<progress id="progressBar" value="0" max="100"></progress>
+			<div id="elapsed">0天0小时</div>
+			<div id="percentage">0%</div>
+			<h1>每日新闻</h1>
+			<p class="i">看看今天又有那些新鲜事？</p>
+			<div>
+				<button id="loadBtn">📰 点击加载今日新闻</button>
+				<div id="content" style="display:none;">
+					<h1 id="newsTitle"></h1>
+					<div class="date-info" id="dateInfo"></div>
+					<div id="newsList"></div>
+					<div class="weiyu-box" id="weiyuBox" style="display:none;"></div>
+				</div>
+				<div id="loading" class="loading" style="display:none;">加载中...</div>
+				<div id="error" class="error" style="display:none;"></div>
+			</div>
+		</section>
+		<section id="tool" class="section">
+			<h1>网站推荐</h1>
+			<p class="i">以下分享的是本人喜欢的冷门、实用的网站，全程无广</p>
+			<ul>
+				<li>Markdown在线编辑</li>
+				<p class="i">Markdown是一种轻量级标记语言，对于记笔记等很方便。</p>
+				<a href="https://markdown.com.cn/">更多信息</a>
+				<a href="https://tool.lu/markdown/">源站</a>
+				<li>Geogebra</li>
+				<p class="i">好用的作图网站</p>
+				<a href="https://www.geogebra.org/">源站</a>
+				<li>听歌</li>
+				<p class="i">免费听歌，下载</p>
+				<a href="https://www.gequbao.com/">源站</a>
+			</ul>
+			<h1><i class="fas fa-volume-up"></i> 智能文本转语音工具</h1>
+			<p class="w">调用Web Speech API</p>
+			<p class="i">将您的文字转换为自然语音播放。</p>
+			<textarea id="text-to-speak" placeholder="请输入要转换为语音的文字..."></textarea>
+			<label for="language-select"><i class="fas fa-globe"></i> 语言</label>
+			<select id="language-select">
+				<option value="zh-CN">中文（普通话）</option>
+				<option value="en-US">英语（美国）</option>
+				<option value="ja-JP">日语</option>
+			</select>
+			<label for="volume-slider"><i class="fas fa-volume-up"></i> 音量</label>
+			<input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+			<span id="volume-value">1</span>
+			<label for="rate-slider"><i class="fas fa-tachometer-alt"></i> 语速</label>
+			<input type="range" id="rate-slider" min="0.3" max="3" step="0.1" value="1">
+			<span id="rate-value">1</span>
+			<label for="pitch-slider"><i class="fas fa-music"></i> 语调</label>
+			<input type="range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1">
+			<span id="pitch-value">1</span>
+			<button id="play"><i class="fas fa-play"></i> 播放</button>
+			<button id="pause"><i class="fas fa-pause"></i> 暂停</button>
+			<button id="resume"><i class="fas fa-forward"></i> 继续</button>
+			<span class="highlight" id="status-message">准备就绪</span>
+			<h2>网页节拍器（优化版）</h2>
+			<p class="w">要求性能较高，否则可能不稳定。</p>
+			<p class="i"> BPM是指在一分钟内的节拍数量，通常用于音乐中来表示节奏的快慢。</p>
+			<div class="controls">
+				<label for="bpm">BPM:</label>
+				<input type="number" id="bpm" value="120" min="20" max="480">
+				<div>
+					<button id="startBtn" onclick="startMetronome()">开始</button>
+					<button id="stopBtn" onclick="stopMetronome()" disabled>停止</button>
+				</div>
+			</div>
+			<div id="visual"></div>
+			<h2>📅 日期计算器</h1>
+				<h3>📌 锚定日期 (起始日期)</h3>
+				<p>计算的所有功能均以这个日期为基准。</p>
+				<div class="input-group">
+					<label for="startDate">起始日期:</label>
+					<input type="date" id="startDate">
+				</div>
+				<h2>↔️ 模块一：日期差值计算器</h2>
+				<p>计算从起始日期到目标日期的天数差。</p>
+				<div class="input-row">
+					<div class="input-group">
+						<label for="endDate">目标日期:</label>
+						<input type="date" id="endDate">
+					</div>
+					<button onclick="calculateDateDifference()">计算日期差</button>
+				</div>
+				<div id="differenceResult" class="result">
+					请选择目标日期进行计算
+				</div>
+				<h2>➕➖ 模块二：N天前/后计算器</h2>
+				<p>计算起始日期往前后移动 N 天后的日期。</p>
+				<div class="input-row">
+					<div class="input-group">
+						<label for="daysOffset">天数 N (正数=+后，负数=-前):</label>
+						<input type="number" id="daysOffset" value="7">
+					</div>
+					<button onclick="calculateNDays()">计算新日期</button>
+				</div>
+				<div id="nDaysResult" class="result">
+					请输入天数 N 进行计算
+				</div>
+		</section>
+		<section id="entertainment" class="section">
+			<h1>音乐鉴赏:拉德斯基进行曲</h1>
+			<p class="i">《拉德斯基进行曲》（Radetzky March，作品号Op. 228）由老约翰·施特劳斯（Johann Strauss
+				Sr.）创作，最初是为了纪念拉德斯基在意大利的军事胜利，并鼓舞保皇党士气而作。乐曲采用对比性结构，前段轻柔，后段欢快，通过大鼓、小提琴等乐器营造凯旋氛围
+				。首演于维也纳Wasserglacis公园的胜利庆典，最初标注“献给帝国与皇家军队” 。</p>
+			<button id="loadButton">点击加载</button>
+			<div class="iframe-container">
+				<iframe id="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" width="450"
+					height="86" allowfullscreen title="音乐播放器"></iframe>
+			</div>
+			<h1>推荐视频</h1>
+			<p class="i">这是一个信息爆炸的时代。在时代的洪流之下，我们的生活节奏越来越快。短视频取代了长视频，网络代替了报纸。我们没有时间去思考，我们变得越来越浮躁。我们该怎么办？</p>
+			<a href="https://www.bilibili.com/video/BV1UY1eBoEV5">跳转</a>
+			<h1>游戏</h1>
+			<h2>MC在线</h2>
+			<p class="i">可以在浏览器上运行的MC！</p>
+			<a href="https://www.minecraft.net/zh-hans">中文官方网站</a>
+			<a href="https://www.mc.js.cool/">源站</a>
+			<h2>13K</h2>
+			<p class="i">
+				Js13kGames是一个趣味无穷的编程比赛。这个比赛每年举办一次，要求参赛者在为期30天的时间里用JavaScript做出一款体积小于13kB的HTML5游戏。30天用JS做个游戏并不难，难点在于如何让游戏小于13kB。快来体验吧！
+			</p>
+			<a href="https://js13kgames.com/">进入</a>
+			<h2>Neal</h2>
+			<p class="i">neal.fun是一个趣味在线游戏合集, 作者制作了很多经典的游戏, 游戏都较为简单, 打开浏览器即可使用。
+				由 Neal 创建和维护, 专注于提供有趣、创新且具有互动性的在线体验。该网站以其独特的项目吸引用户, 比如“花光比尔·盖茨的钱”这样的模拟游戏,
+				让用户在一个虚拟环境中体验如何在假设拥有巨额财富的情况下进行消费。
+				从已有的信息来看, Neal.fun不仅是一个娱乐性质的网站, 它还结合了教育元素, 通过轻松愉快的方式启发用户的策略思考能力。</p>
+			<a href="https://neal.fun/">进入</a>
+		</section>
+		<section id="ai" class="section">
+			<p class="w">禁止发送敏感违法和无意义内容。</p>
+			<!-- 引入库 -->
+			<script src="https://cdn.jsdelivr.net/npm/marked@11/marked.min.js"></script>
+			<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+			<div class="container">
+				<div class="header">
+					<h1>🤖 AI 助手</h1>
+					<p class="i">使用OpenRouter API，体验AI的强大功能。输入问题，点击发送，AI将为您提供详细解答。Ctrl+Enter发送 | Esc停止</p>
+					<span class="status-dot" id="statusDot"></span>
+				</div>
+				<textarea id="userInput" placeholder="输入问题，Ctrl+Enter 发送"></textarea>
+				<div class="toolbar">
+					<div style="display:flex;gap:8px;">
+						<button class="btn btn-stop" id="stopBtn"><span class="btn-text">⏹ 停止</span></button>
+						<button class="btn" id="sendBtn">
+							<span class="spinner" style="display:none;"></span>
+							<span class="btn-text">✈️ 发送</span>
+						</button>
+					</div>
+				</div>
+				<div class="response-area" id="responseBox"></div>
+			</div>
+			<h1><i class="fas fa-palette"></i> AI绘画生成器</h1>
+			<p class="i">使用Pollinations AI生成高质量图像。输入英文提示词，调整参数，稍等片刻，即可生成并下载AI创作的图片。</p>
+			<div class="app-container">
+				<div class="control-panel">
+					<h2 class="section-title"><i class="fas fa-sliders-h"></i> 参数设置</h2>
+					<div class="form-group">
+						<label for="prompt"><i class="fas fa-font"></i> 提示词 (Prompt) *</label>
+						<textarea id="prompt" placeholder="请输入英文描述..." required></textarea>
+					</div>
+					<div class="form-group">
+						<label for="model"><i class="fas fa-robot"></i> 模型 (Model)</label>
+						<select id="model">
+							<option value="flux">Flux (默认)</option>
+							<option value="turbo">Turbo (更快)</option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="seed"><i class="fas fa-seedling"></i> 随机种子 (Seed)</label>
+						<input type="number" id="seed" placeholder="留空则随机生成">
+					</div>
+					<div class="form-group">
+						<label><i class="fas fa-ruler-combined"></i> 图片尺寸</label>
+						<div style="display: flex; gap: 15px;">
+							<div style="flex: 1;">
+								<input type="number" id="width" placeholder="宽度" value="1024" min="256" max="2048">
+							</div>
+							<div style="flex: 1;">
+								<input type="number" id="height" placeholder="高度" value="1024" min="256" max="2048">
+							</div>
+						</div>
+					</div>
+					<div class="form-group">
+						<label><i class="fas fa-toggle-on"></i> 选项</label>
+						<div class="checkbox-group">
+							<label class="checkbox-item">
+								<input type="checkbox" id="nologo" checked>
+								<span>去除水印 (nologo)</span>
+							</label>
+							<label class="checkbox-item">
+								<input type="checkbox" id="enhance">
+								<span>增强提示 (enhance)</span>
+							</label>
+							<label class="checkbox-item">
+								<input type="checkbox" id="safe">
+								<span>内容过滤 (safe)</span>
+							</label>
+							<label class="checkbox-item">
+								<input type="checkbox" id="private">
+								<span>私有模式 (private)</span>
+							</label>
+						</div>
+					</div>
+					<button id="generateBtn" class="generate-btn">
+						<i class="fas fa-magic"></i> 生成图像
+					</button>
+				</div>
+				<div class="preview-panel">
+					<h2 class="section-title"><i class="fas fa-image"></i> 图像预览</h2>
+					<div class="image-container" id="imageContainer">
+						<div class="placeholder-text" id="placeholderText">
+							<i class="fas fa-cloud-upload-alt"></i>
+							<p>生成的图像将在这里显示</p>
+						</div>
+						<img id="generatedImage" alt="生成的图像" crossorigin="anonymous">
+						<!-- 加载状态区域 -->
+						<div class="loading" id="loading" style="display: none;">
+							<div class="spinner"></div>
+							<p>正在生成图像，请稍候...</p>
+						</div>
+					</div>
+					<div class="image-info">
+						<p><strong class="info-label">提示词:</strong> <span id="infoPrompt" class="info-value">无</span>
+						</p>
+						<p><strong class="info-label">模型:</strong> <span id="infoModel" class="info-value">未选择</span>
+						</p>
+						<p><strong class="info-label">尺寸:</strong> <span id="infoSize" class="info-value">未设置</span>
+						</p>
+						<p><strong class="info-label">生成时间:</strong> <span id="infoTime" class="info-value">未生成</span>
+						</p>
+					</div>
+					<div class="action-buttons">
+						<button id="downloadBtn" class="action-btn" disabled>
+							<i class="fas fa-download"></i> 下载图像
+						</button>
+						<button id="copyUrlBtn" class="action-btn" disabled>
+							<i class="fas fa-copy"></i> 复制URL
+						</button>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section id="discuss" class="section">
+			<h1>评论区</h1>
+			<div id="tcomment"></div>
+			<script src="https://cdn.jsdelivr.net/npm/twikoo@1.7.15/dist/twikoo.min.js"
+				integrity="sha384-p/8hqKQGpONGx9zGfRqetAH4uO2A4k1aX8zCoMHAL2ac8zegzHrcEOsWsrUIzK1B"
+				crossorigin="anonymous"></script>
+			<script>
+				twikoo.init({
+					envId: 'https://monumental-taffy-ea8a8e.netlify.app/.netlify/functions/twikoo', 
+					el: '#tcomment', // 容器元素
+					lang: 'zh-CN',
+				})
+			</script>
+		</section>
+		<section id="settings" class="section">
+			<h1>主题设置</h1>
+			<button id="darkModeButton">深色模式</button>
+			<button id="lightModeButton">浅色模式</button>
+			<label for="textColor">文本颜色:</label>
+			<input type="color" id="textColor">
+			<label for="backgroundColor">背景颜色:</label>
+			<input type="color" id="backgroundColor">
+			<h1>更新日志</h1>
+			<p class="i">重磅更新！新版本它来啦！</p>
+			<iframe src="./html/History.html" title="示例内容" width="90%" height="560px"></iframe>
+			<h1>关于网站</h1>
+			<h2>致谢</h2>
+			<ul type="square">
+				<li>感谢这个视频，它教会了我如何做网页！<a href="https://www.bilibili.com/video/BV1jj411P7Yp?">点击观看</a><br />
+					你也可以查看简洁的文档说明。<a href="https://www.w3school.com.cn/">参考文档</a></li>
+				<li>感谢Infinityfree提供服务器！<a href="https://infinityfree.com/">点击进入</a></li>
+				<li>同时也对所有提供帮助的人、网站等一致表示谢意！</li>
+			</ul>
+			<h2>背景</h2>
+			<ul>
+				<li>这是一个奇迹！同时，这条路的确很难走。在我面前的挑战还有许多。外界的阻拦，技术的薄弱...光是代码就前前后后调试了上万次，都是本人奋斗的成果，智慧的结晶。<br />
+					甚至我已经用掉了宝贵的约<b>1500+个小时</b>来成功地实现自己的梦想！所有的努力都是值得的！我坚信，<i><b>乘风破浪会有时，直挂云帆济沧海</b></i>！:-&#41;
+				</li>
+				<li>抱歉，由于本人水平不好，<b>错误和不足一定不少</b>。我相信以后会不断更新的。欢迎提出建议！（见“联系方式”与“评论区”）</li>
+				<li>由于本人技术所限，许多功能都要辅助AI、第三方插件和API。正如牛顿所说：<i><b>“如果我看得更远，那是因为我站在巨人的肩膀上。”</b></i></li>
+			</ul>
+			<h2>疑难解答（FAQ）</h2>
+			<h3>安全相关</h3>
+			<p class="w">为什么浏览器报毒？</p>
+			<p>纯粹误报。可能是顶级域名的原因。但请放心，本网站无恶意病毒脚本，信誉担保。</p>
+			<p class="w">此网站是否会收集个人信息？</p>
+			<p>一般不会，除评论会使用昵称和时间信息。即使无意收集了信息不过我们不会进行利用与分析，也没有必要。</p>
+			<h3>使用相关</h3>
+			<p class="w">为何有的版块无法使用？</p>
+			<p>原因包括但不限于：a）客户端：1.网络连接问题 2. 硬件配置问题 3.浏览器问题 b）服务端：1.代码问题；2.API请求问题 c）服务器：相关文件失效或停用。<br />
+				解决方法：1.确认网络畅通；2.确认硬件和版本等要求满足；3.直接反馈。</p>
+			<h3>其它</h3>
+			<p class="w">关于第三方内容？</p>
+			<p>此平台仅作分享用途，第三方内容与本站无关。如果您认为侵犯了您的权益，请联系我们，我们会在28个自然日内审理。</p>
+			<h2>联系方式</h2>
+			<p class="w">定期查看，非诚勿扰</p>
+			<ul type="circle">
+				<li>邮箱：Stark＿2025@163.com</li>
+				<li>QQ：3830835838关于作者个人空间：<a href="http://3830835838.qzone.qq.com">点击进入</a></li>
+				<li>B站：642011246 @danceingstar 关于作者个人空间：<a href="https://space.bilibili.com/642011246">点击进入</a></li>
+				<li>或者直接评论😘</li>
+			</ul>
+			<p style="font-size: 2em;font-weight: bold;">持续更新 无限进步 \(￣︶￣*\) &#41;</p>
+		</section>
+		<script type="module" src="js/saying.js"></script>
+		<script src="js/main.js"></script>
+	</main>
+</body>
+
+<footer>
+	<hr width="50%" size="2px">
+	<p class="class">Copyright © 2025-2026 by traveller,All Rights Reserved.</p>
+	<p class="class">已到达世界最低城</p>
+</footer>
+
+</html>
