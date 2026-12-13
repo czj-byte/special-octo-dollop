@@ -470,7 +470,7 @@ function loadIframe(frameNumber) {
 const API_CONFIG = {
     url: 'https://api.shwgij.com/api/news/fastnews/news_rest',
     params: {
-        key: 'cu2b3T86MiWFlrpAsIOeTTcTal',
+        key: 'null',
         num: '15',
         filter: '0',
         threshold: '0.6'
